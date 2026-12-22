@@ -1,14 +1,14 @@
 <p align="center">
-  <a href="https://github.com/EzraX21/singlens/blob/main/assets/larklens.png">
-    <img height="240px" src="https://raw.githubusercontent.com/EzraX21/singlens/main/assets/larklens.png" alt="larklens logo">
+  <a href="https://github.com/EzraX21/larklens/blob/main/assets/larklens.png">
+    <img height="240px" src="https://raw.githubusercontent.com/EzraX21/larklens/main/assets/larklens.png" alt="larklens logo">
   </a>
 </p>
 
 <h1 align="center">larklens · 云雀镜</h1>
 
 <p align="center">
-  <a href="https://github.com/EzraX21/singlens/actions/workflows/ci.yml">
-    <img alt="CI" src="https://github.com/EzraX21/singlens/actions/workflows/ci.yml/badge.svg">
+  <a href="https://github.com/EzraX21/larklens/actions/workflows/ci.yml">
+    <img alt="CI" src="https://github.com/EzraX21/larklens/actions/workflows/ci.yml/badge.svg">
   </a>
   <a href="https://pypi.org/project/larklens/">
     <img alt="PyPI" src="https://img.shields.io/pypi/v/larklens">
@@ -16,8 +16,8 @@
   <a href="https://pypi.org/project/larklens/">
     <img alt="Python versions" src="https://img.shields.io/pypi/pyversions/larklens">
   </a>
-  <a href="https://github.com/EzraX21/singlens/releases/latest">
-    <img alt="latest release" src="https://img.shields.io/github/release/EzraX21/singlens.svg">
+  <a href="https://github.com/EzraX21/larklens/releases/latest">
+    <img alt="latest release" src="https://img.shields.io/github/release/EzraX21/larklens.svg">
   </a>
 </p>
 
@@ -36,7 +36,7 @@
 
 ## 功能
 
-<img alt="larklens 基频散点图" src="https://raw.githubusercontent.com/EzraX21/singlens/main/assets/demo.png" align="right" width="500px"/>
+<img alt="larklens 基频散点图" src="https://raw.githubusercontent.com/EzraX21/larklens/main/assets/demo.png" align="right" width="500px"/>
 
 * 一行代码分析本地视频/音频、B 站链接或 BV 号
 * 人声分离：Spleeter（视频同款）/ Demucs / 不分离
