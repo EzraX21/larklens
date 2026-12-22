@@ -1,6 +1,18 @@
-# singlens
+<p align="center">
+  <img src="https://raw.githubusercontent.com/EzraX21/singlens/main/assets/larklens.png" alt="larklens logo" width="128">
+</p>
+
+<h1 align="center">larklens · 云雀镜</h1>
+
+<p align="center">
+  <a href="https://github.com/EzraX21/singlens/actions/workflows/ci.yml"><img src="https://github.com/EzraX21/singlens/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://pypi.org/project/larklens/"><img src="https://img.shields.io/pypi/v/larklens" alt="PyPI"></a>
+  <a href="https://pypi.org/project/larklens/"><img src="https://img.shields.io/pypi/pyversions/larklens" alt="Python versions"></a>
+</p>
 
 把「用软件分析唱功和假唱」的流程封装成一个开箱即用的 Python 包。
+
+名字里的 lark 是云雀（最会唱歌的鸟之一），lens 是镜头：像云雀一样听音高，像镜头一样看清每一个音符。
 
 方法来自 B 站视频《一眼就能看出唱功和假唱？用软件来分析一下跨年演唱会的歌手们！》（码农高天）：
 
@@ -9,25 +21,27 @@
 3. 用 **Praat / Parselmouth** 提取人声的基频（F0）轨迹；
 4. 从基频轨迹读取唱功信息（音准、音域、颤音、稳定度），并识别「修音/假唱」痕迹（音高被吸附到标准半音、长时间完全平直的基频线），也可以把现场版和原唱/参考版本的基频轨迹对齐比较。
 
-`singlens` 把上面这些步骤包成了几个函数和类，一行代码就能得到分析报告和视频里同款的基频散点图。
+`larklens` 把上面这些步骤包成了几个函数和类，一行代码就能得到分析报告和视频里同款的基频散点图。
 
 ## 安装
 
 需要系统里有 `ffmpeg`。
 
 ```bash
+pip install larklens
+
+# 从源码安装
 pip install -e .
-# 或发布后：pip install singlens
 ```
 
 可选的人声分离后端：
 
 ```bash
 # 视频里用的 Spleeter（只支持 Python 3.10 / 3.11）
-pip install -e ".[spleeter]"
+pip install "larklens[spleeter]"
 
 # 备选：Demucs（支持更新的 Python）
-pip install -e ".[demucs]"
+pip install "larklens[demucs]"
 ```
 
 > Spleeter 依赖 TensorFlow，官方只支持 Python < 3.12。Python 3.12+ 请使用 `demucs` 后端，或者先自己分离好人声，传 `backend="none"` 只分析人声文件。
@@ -37,7 +51,7 @@ pip install -e ".[demucs]"
 ### 一行代码分析
 
 ```python
-from singlens import analyze
+from larklens import analyze
 
 report = analyze("performance.mp4")                 # 本地视频/音频
 report = analyze("BV123411m77L")                    # B 站链接或 BV 号
@@ -51,16 +65,16 @@ report.save_json("report.json")
 命令行同样可用：
 
 ```bash
-singlens analyze performance.mp4 --plot pitch.png --json report.json
-singlens analyze live.mp4 --reference studio.mp3
-singlens analyze BV123411m77L --backend spleeter
-singlens separate performance.mp4 -o out/          # 只做人声分离
+larklens analyze performance.mp4 --plot pitch.png --json report.json
+larklens analyze live.mp4 --reference studio.mp3
+larklens analyze BV123411m77L --backend spleeter
+larklens separate performance.mp4 -o out/          # 只做人声分离
 ```
 
 ### 拆开用：只要某一步
 
 ```python
-from singlens import extract_audio, separate_vocals, extract_pitch, plot_pitch_contour
+from larklens import extract_audio, separate_vocals, extract_pitch, plot_pitch_contour
 
 audio = extract_audio("performance.mp4")            # ffmpeg 提取 wav
 stems = separate_vocals(audio, backend="spleeter")  # stems.vocals / stems.accompaniment
@@ -71,7 +85,7 @@ plot_pitch_contour(contour, title="现场").savefig("pitch.png")
 ### 自定义分析器
 
 ```python
-from singlens import VocalAnalyzer, AnalysisConfig
+from larklens import VocalAnalyzer, AnalysisConfig
 
 analyzer = VocalAnalyzer(AnalysisConfig(backend="spleeter", fmin=80, fmax=1000))
 report = analyzer.analyze("live.mp4", reference="studio.mp3")
@@ -116,4 +130,7 @@ print(report.lip_sync.verdict if report.lip_sync else "未提供参考音频")
 uv venv --python 3.13 .venv
 uv pip install --python .venv/bin/python -e ".[test]"
 .venv/bin/python -m pytest -q
+basedpyright
 ```
+
+发布流程：在 GitHub 创建 Release 后，`publish.yml` 会构建并推送到 PyPI。
