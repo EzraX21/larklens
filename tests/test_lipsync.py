@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from helpers import make_contour
+from .helpers import make_contour
 from singlens.lipsync import compare_contours
 
 

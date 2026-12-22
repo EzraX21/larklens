@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from helpers import make_contour
+from .helpers import make_contour
 from singlens.metrics import (
     analyze_singing,
     analyze_tuning,

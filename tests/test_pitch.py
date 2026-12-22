@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from helpers import tone, write_wav
+from .helpers import tone, write_wav
 from singlens.pitch import extract_pitch
 
 
@@ -20,7 +20,7 @@ def test_extract_pitch_finds_sine_frequency(tmp_path):
 
 
 def test_contour_helpers():
-    from helpers import make_contour
+    from .helpers import make_contour
 
     contour = make_contour([{"start": 0.0, "end": 1.0, "midi": 69.0}])
     assert abs(float(np.nanmedian(contour.voiced_midi)) - 69.0) < 1e-6

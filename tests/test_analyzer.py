@@ -7,7 +7,7 @@ import numpy as np
 
 matplotlib.use("Agg")
 
-from helpers import tone, write_wav
+from .helpers import tone, write_wav
 from singlens import analyze, available_backends
 from singlens.cli import main
 
