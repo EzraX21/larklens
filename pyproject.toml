@@ -1,6 +1,6 @@
 [project]
 name = "larklens"
-version = "0.2.0"
+version = "0.2.1"
 description = "Out-of-the-box singing and lip-sync analysis: Spleeter vocal separation + Praat pitch contours"
 readme = "README.md"
 authors = [
@@ -8,6 +8,13 @@ authors = [
 ]
 requires-python = ">=3.10"
 keywords = ["singing", "pitch", "praat", "spleeter", "audio-analysis", "lip-sync"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
 dependencies = [
     "numpy>=1.24",
     "praat-parselmouth>=0.4.3",
