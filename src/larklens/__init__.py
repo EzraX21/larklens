@@ -12,6 +12,10 @@
     report.plot("pitch.png")
 """
 
+import logging
+
+logging.getLogger(__name__).addHandler(logging.NullHandler())
+
 from .analyzer import AnalysisConfig, AnalysisReport, VocalAnalyzer, analyze
 from .lipsync import LipSyncResult, compare_contours
 from .media import MediaError, download_bilibili, extract_audio, prepare_source
@@ -40,7 +44,7 @@ from .separation import (
     separate_vocals,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "AnalysisConfig",

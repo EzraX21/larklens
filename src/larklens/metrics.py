@@ -353,9 +353,12 @@ def _flat_run_coverage(midi: np.ndarray, times: np.ndarray, tolerance_cents: flo
         if run_length >= window:
             windows = sliding_window_view(cents[index : run_end + 1], window)
             flat = (windows.max(axis=1) - windows.min(axis=1)) <= tolerance_cents
-            # 任意一个合格窗口覆盖到的帧都记为平直帧
-            for offset in np.flatnonzero(flat):
-                covered[index + offset : index + offset + window] = True
+            starts = np.flatnonzero(flat)
+            if starts.size:
+                diff = np.zeros(run_length + 1, dtype=np.int32)
+                diff[starts] += 1
+                diff[starts + window] -= 1
+                covered[index : index + run_length] |= np.cumsum(diff[:-1]) > 0
         index = run_end + 1
     return float(covered.sum() / max(int(voiced.sum()), 1))
 

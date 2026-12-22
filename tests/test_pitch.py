@@ -1,9 +1,13 @@
 from __future__ import annotations
 
-import numpy as np
+import builtins
 
-from .helpers import tone, write_wav
+import numpy as np
+import pytest
+
+from .helpers import make_contour, tone, write_wav
 from larklens.pitch import extract_pitch
+from larklens.plot import plot_pitch_contour
 
 
 def test_extract_pitch_finds_sine_frequency(tmp_path):
@@ -26,3 +30,17 @@ def test_contour_helpers():
     assert abs(float(np.nanmedian(contour.voiced_midi)) - 69.0) < 1e-6
     normalized = contour.intensity_on_pitch_grid()
     assert normalized is None
+
+
+def test_plot_pitch_contour_reports_missing_matplotlib(monkeypatch):
+    real_import = builtins.__import__
+
+    def fake_import(name, *args, **kwargs):
+        if name.startswith("matplotlib"):
+            raise ImportError("No module named 'matplotlib'")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", fake_import)
+    contour = make_contour([{"start": 0.0, "end": 1.0, "midi": 69.0}])
+    with pytest.raises(ImportError, match=r"larklens\[plot\]"):
+        plot_pitch_contour(contour)

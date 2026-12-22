@@ -56,6 +56,9 @@
 ```bash
 pip install larklens
 
+# 需要绘制基频图时安装 matplotlib
+pip install "larklens[plot]"
+
 # 从源码安装
 pip install -e .
 ```
@@ -94,6 +97,7 @@ report.save_json("report.json")
 larklens analyze performance.mp4 --plot pitch.png --json report.json
 larklens analyze live.mp4 --reference studio.mp3
 larklens analyze BV123411m77L --backend spleeter
+larklens analyze performance.mp4 --verbose           # 输出各阶段日志
 larklens separate performance.mp4 -o out/          # 只做人声分离
 ```
 

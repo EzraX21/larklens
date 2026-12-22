@@ -7,11 +7,12 @@ separate 子命令只做人声分离
 from __future__ import annotations
 
 import argparse
+import logging
 import sys
 from pathlib import Path
 
 from .analyzer import AnalysisConfig, VocalAnalyzer
-from .media import extract_audio
+from .media import extract_audio, prepare_source
 from .separation import SEPARATORS, separate_vocals
 
 
@@ -33,11 +34,13 @@ def _build_parser() -> argparse.ArgumentParser:
     analyze_parser.add_argument("--json", dest="json_path", help="save the full report as JSON")
     analyze_parser.add_argument("--keep-workdir", action="store_true", help="keep intermediate audio and stems")
     analyze_parser.add_argument("--workdir", help="directory for intermediate files")
+    analyze_parser.add_argument("--verbose", action="store_true", help="print stage logs to stderr")
 
     separate_parser = subparsers.add_parser("separate", help="extract vocals from a media file")
-    separate_parser.add_argument("input", help="local video/audio file")
+    separate_parser.add_argument("input", help="local video/audio file, bilibili URL/BV id, or direct URL")
     separate_parser.add_argument("--backend", choices=["auto", *SEPARATORS], default="auto")
     separate_parser.add_argument("-o", "--output", default=".", help="output directory for stems")
+    separate_parser.add_argument("--verbose", action="store_true", help="print stage logs to stderr")
     return parser
 
 
@@ -45,6 +48,8 @@ def main(argv: list[str] | None = None) -> int:
     """CLI 主函数, 返回进程退出码 0/1"""
     parser = _build_parser()
     args = parser.parse_args(argv)
+    if args.verbose:
+        logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     try:
         if args.command == "analyze":
             config = AnalysisConfig(
@@ -66,7 +71,8 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         # separate 子命令: 先从视频里提音频, 再分离人声
         output_dir = Path(args.output)
-        audio = extract_audio(args.input, output_dir=output_dir / "audio")
+        source = prepare_source(args.input, output_dir / "source")
+        audio = extract_audio(source, output_dir=output_dir / "audio")
         result = separate_vocals(audio, backend=args.backend, output_dir=output_dir / "stems")
         print(f"backend: {result.backend}")
         print(f"vocals: {result.vocals}")

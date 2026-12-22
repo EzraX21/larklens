@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import logging
 import tempfile
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -25,6 +27,10 @@ from .metrics import (
 )
 from .pitch import PitchContour, extract_pitch
 from .separation import SeparationResult, separate_vocals
+
+logger = logging.getLogger(__name__)
+
+ProgressCallback = Callable[[str], None]
 
 
 @dataclass
@@ -136,14 +142,30 @@ class VocalAnalyzer:
     def __init__(self, config: AnalysisConfig | None = None) -> None:
         self.config = config or AnalysisConfig()
 
-    def _pitch_from_source(self, source: str | Path, root: Path, label: str) -> tuple[PitchContour, str]:
+    def _pitch_from_source(
+        self,
+        source: str | Path,
+        root: Path,
+        label: str,
+        progress: ProgressCallback | None = None,
+    ) -> tuple[PitchContour, str]:
         """对单个输入跑完整链路: 下载/定位 -> 提取 wav -> 分离人声 -> 提基频"""
         cfg = self.config
+
+        def emit(stage: str) -> None:
+            if progress is not None:
+                progress(f"{label}:{stage}")
+
+        logger.info("preparing %s source %s", label, source)
         local = prepare_source(source, root / f"{label}_source")
+        emit("source")
         audio = extract_audio(local, root / f"{label}_audio", sample_rate=cfg.sample_rate)
+        emit("audio")
         separation: SeparationResult = separate_vocals(
             audio, backend=cfg.backend, output_dir=root / f"{label}_stems"
         )
+        emit("separation")
+        logger.info("extracting pitch contour from %s", separation.vocals)
         contour = extract_pitch(
             separation.vocals,
             fmin=cfg.fmin,
@@ -152,6 +174,7 @@ class VocalAnalyzer:
             silence_threshold=cfg.silence_threshold,
             voicing_threshold=cfg.voicing_threshold,
         )
+        emit("pitch")
         return contour, separation.backend
 
     def analyze(
@@ -160,6 +183,7 @@ class VocalAnalyzer:
         *,
         reference: str | Path | None = None,
         workdir: str | Path | None = None,
+        progress: ProgressCallback | None = None,
     ) -> AnalysisReport:
         """分析一个现场视频/音频, 可附带参考版本做假唱比对
 
@@ -180,13 +204,16 @@ class VocalAnalyzer:
             root = Path(temporary.name)
             keep_root = False
         try:
-            contour, backend = self._pitch_from_source(source, root, "live")
+            logger.info("analyzing %s (backend=%s)", source, cfg.backend)
+            contour, backend = self._pitch_from_source(source, root, "live", progress=progress)
             notes = segment_notes(contour)
             singing = analyze_singing(contour, notes)
             tuning = analyze_tuning(contour)
             lip_sync = None
             if reference is not None:
-                reference_contour, _ = self._pitch_from_source(reference, root, "reference")
+                reference_contour, _ = self._pitch_from_source(
+                    reference, root, "reference", progress=progress
+                )
                 lip_sync = compare_contours(contour, reference_contour)
             report = AnalysisReport(
                 source=str(source),
@@ -213,8 +240,13 @@ def analyze(
     backend: str = "auto",
     fmin: float = 75.0,
     fmax: float = 1100.0,
+    time_step: float = 0.01,
+    sample_rate: int = 44100,
+    silence_threshold: float = 0.03,
+    voicing_threshold: float = 0.45,
     workdir: str | Path | None = None,
     keep_workdir: bool = False,
+    progress: ProgressCallback | None = None,
 ) -> AnalysisReport:
     """一行代码完成分析
 
@@ -227,6 +259,10 @@ def analyze(
         backend=backend,
         fmin=fmin,
         fmax=fmax,
+        time_step=time_step,
+        sample_rate=sample_rate,
+        silence_threshold=silence_threshold,
+        voicing_threshold=voicing_threshold,
         keep_workdir=keep_workdir,
     )
-    return VocalAnalyzer(config).analyze(source, reference=reference, workdir=workdir)
+    return VocalAnalyzer(config).analyze(source, reference=reference, workdir=workdir, progress=progress)

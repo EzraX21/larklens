@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 
 import matplotlib
 import numpy as np
@@ -86,3 +87,52 @@ def test_cli_analyze(tmp_path, capsys):
 
 def test_available_backends_contains_passthrough():
     assert "none" in available_backends()
+
+
+def test_analyze_logs_pipeline_stages(tmp_path, caplog):
+    source = write_wav(tmp_path / "performance.wav", _melody_signal())
+    with caplog.at_level(logging.INFO, logger="larklens"):
+        analyze(source, backend="none")
+    messages = [record.getMessage() for record in caplog.records]
+    assert any("preparing live source" in message for message in messages)
+    assert any("extracting audio from" in message for message in messages)
+    assert any("separating vocals with backend none" in message for message in messages)
+    assert any("extracting pitch contour from" in message for message in messages)
+
+
+def test_cli_verbose_accepts_flag(tmp_path, capsys):
+    source = write_wav(tmp_path / "performance.wav", _melody_signal())
+    exit_code = main(["analyze", str(source), "--backend", "none", "--verbose"])
+    assert exit_code == 0
+    assert "Singing analysis" in capsys.readouterr().out
+
+
+def test_cli_separate_local_file(tmp_path, capsys):
+    source = write_wav(tmp_path / "performance.wav", _melody_signal())
+    output_dir = tmp_path / "out"
+    exit_code = main(["separate", str(source), "--backend", "none", "-o", str(output_dir)])
+    assert exit_code == 0
+    assert (output_dir / "audio" / "audio.wav").exists()
+    assert "vocals:" in capsys.readouterr().out
+
+
+def test_analyze_accepts_config_overrides(tmp_path):
+    source = write_wav(tmp_path / "performance.wav", _melody_signal())
+    report = analyze(
+        source,
+        backend="none",
+        time_step=0.02,
+        sample_rate=16000,
+        silence_threshold=0.05,
+        voicing_threshold=0.5,
+    )
+    assert report.backend == "none"
+    assert report.duration_s > 2.5
+    assert report.singing.note_count >= 3
+
+
+def test_analyze_reports_progress_stages(tmp_path):
+    source = write_wav(tmp_path / "performance.wav", _melody_signal())
+    stages: list[str] = []
+    analyze(source, backend="none", progress=stages.append)
+    assert stages == ["live:source", "live:audio", "live:separation", "live:pitch"]

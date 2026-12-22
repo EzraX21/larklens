@@ -28,7 +28,12 @@ def plot_pitch_contour(
     point_size: float = 4.0,
 ):
     """画一张基频散点图, 返回 matplotlib Figure"""
-    import matplotlib.pyplot as plt
+    try:
+        import matplotlib.pyplot as plt
+    except ImportError as exc:
+        raise ImportError(
+            "matplotlib is required for plotting; install it with `pip install 'larklens[plot]'`"
+        ) from exc
 
     if ax is None:
         fig, ax = plt.subplots(figsize=figsize)

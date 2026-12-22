@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import numpy as np
+
 from .helpers import make_contour
-from larklens.lipsync import compare_contours
+from larklens.lipsync import _subsequence_dtw, compare_contours
 
 
 def _melody(vibrato_rate: float, vibrato_cents: float, phase: float = 0.0):
@@ -68,3 +70,25 @@ def test_empty_contour_is_uncertain():
     result = compare_contours(live, reference)
     assert result.verdict == "uncertain"
     assert result.confidence == 0.0
+
+
+def test_subsequence_dtw_path_covers_every_query_note():
+    path = _subsequence_dtw(np.array([69.0, 71.0, 74.0]), np.array([69.0, 74.0]))
+    assert path == [(0, 0), (1, 0), (2, 1)]
+
+
+def _notes_contour(midis: list[float]):
+    specs = []
+    cursor = 0.0
+    for midi in midis:
+        specs.append({"start": cursor, "end": cursor + 0.5, "midi": float(midi)})
+        cursor += 0.6
+    return make_contour(specs, total_duration=cursor)
+
+
+def test_matched_live_notes_are_counted_once():
+    live = _notes_contour([2.0, 3.0, 4.0, 5.0, 2.0, 0.0])
+    reference = _notes_contour([3.0, 5.0, 2.0, 2.0, 0.0, 2.0])
+    result = compare_contours(live, reference)
+    assert result.matched_notes == 4
+    assert result.note_match_ratio == 4 / 6

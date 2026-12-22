@@ -11,12 +11,15 @@
 from __future__ import annotations
 
 import importlib.util
+import logging
 import os
 import subprocess
 import sys
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 
 class BackendUnavailableError(RuntimeError):
@@ -182,6 +185,11 @@ def resolve_backend(backend: str) -> str:
     if backend not in SEPARATORS:
         raise ValueError(f"unknown separator backend: {backend!r}; choose from {sorted(SEPARATORS)}")
     if not SEPARATORS[backend].is_available():
+        if backend == "spleeter" and sys.version_info >= (3, 12):
+            raise BackendUnavailableError(
+                "spleeter only supports Python < 3.12; use demucs "
+                "(`pip install 'larklens[demucs]'`) or pass backend='none' to analyze the raw mix"
+            )
         raise BackendUnavailableError(
             f"separator backend {backend!r} is not installed; see the optional dependencies in README"
         )
@@ -205,5 +213,6 @@ def separate_vocals(
     if not audio.exists():
         raise FileNotFoundError(f"audio file not found: {audio}")
     name = resolve_backend(backend)
+    logger.info("separating vocals with backend %s", name)
     out_dir = Path(output_dir) if output_dir is not None else audio.parent / "stems"
     return SEPARATORS[name]().separate(audio, out_dir)

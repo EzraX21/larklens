@@ -80,3 +80,28 @@ def test_analyze_singing_handles_empty_contour():
     assert metrics.note_count == 0
     assert metrics.skill_score is None
     assert metrics.intonation_error_cents is None
+
+
+def test_tuning_reports_insufficient_data_for_short_contour():
+    contour = make_contour([{"start": 0.0, "end": 0.2, "midi": 69.0}])
+    tuning = analyze_tuning(contour)
+    assert tuning.verdict == "insufficient_data"
+    assert tuning.pitch_correction_score == 0.0
+
+
+def test_segment_notes_drops_short_fragments():
+    contour = make_contour(
+        [
+            {"start": 0.0, "end": 0.03, "midi": 69.0},
+            {"start": 0.1, "end": 0.6, "midi": 72.0},
+        ]
+    )
+    notes = segment_notes(contour)
+    assert len(notes) == 1
+    assert abs(notes[0].midi - 72.0) < 0.05
+
+
+def test_detect_vibrato_ignores_short_note():
+    times = np.arange(0.0, 0.2, 0.01)
+    midi = 69.0 + 0.4 * np.sin(2 * np.pi * 6.0 * times)
+    assert detect_vibrato(times, midi) is None

@@ -127,11 +127,17 @@ def compare_contours(
     path = _subsequence_dtw(live_midi, reference_midi)
 
     # 对齐后音高差在容差内的才算真正匹配上的音符
-    matched_pairs: list[tuple[int, int, float]] = []
+    matched_by_live: dict[int, tuple[int, float]] = {}
     for live_index, reference_index in path:
         diff_cents = abs(live_midi[live_index] - reference_midi[reference_index]) * 100.0
         if diff_cents <= match_tolerance_cents:
-            matched_pairs.append((live_index, reference_index, diff_cents))
+            current = matched_by_live.get(live_index)
+            if current is None or diff_cents < current[1]:
+                matched_by_live[live_index] = (reference_index, diff_cents)
+    matched_pairs = [
+        (live_index, reference_index, diff_cents)
+        for live_index, (reference_index, diff_cents) in sorted(matched_by_live.items())
+    ]
 
     match_ratio = float(len(matched_pairs) / len(live_notes))
     pitch_diff = (

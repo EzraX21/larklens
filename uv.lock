@@ -1823,11 +1823,9 @@ wheels = [
 
 [[package]]
 name = "larklens"
-version = "0.1.0"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
-    { name = "matplotlib", version = "3.10.9", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "matplotlib", version = "3.11.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
@@ -1839,23 +1837,30 @@ demucs = [
     { name = "demucs", version = "4.0.1", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'" },
     { name = "demucs", version = "4.1.0", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'" },
 ]
+plot = [
+    { name = "matplotlib", version = "3.10.9", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "matplotlib", version = "3.11.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+]
 spleeter = [
     { name = "spleeter", marker = "python_full_version < '3.12'" },
 ]
 test = [
+    { name = "matplotlib", version = "3.10.9", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "matplotlib", version = "3.11.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "pytest" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "demucs", marker = "extra == 'demucs'", specifier = ">=4.0" },
-    { name = "matplotlib", specifier = ">=3.7" },
+    { name = "matplotlib", marker = "extra == 'plot'", specifier = ">=3.7" },
+    { name = "matplotlib", marker = "extra == 'test'", specifier = ">=3.7" },
     { name = "numpy", specifier = ">=1.24" },
     { name = "praat-parselmouth", specifier = ">=0.4.3" },
     { name = "pytest", marker = "extra == 'test'", specifier = ">=8.0" },
     { name = "spleeter", marker = "python_full_version < '3.12' and extra == 'spleeter'", specifier = ">=2.4.0" },
 ]
-provides-extras = ["spleeter", "demucs", "test"]
+provides-extras = ["plot", "spleeter", "demucs", "test"]
 
 [[package]]
 name = "libclang"

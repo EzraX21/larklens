@@ -8,14 +8,30 @@
 
 from __future__ import annotations
 
+import atexit
 import json
+import logging
 import re
 import shutil
 import subprocess
 import tempfile
+import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
+
+logger = logging.getLogger(__name__)
+
+_TEMP_AUDIO_DIRS: list[Path] = []
+
+
+def _cleanup_temp_audio_dirs() -> None:
+    for directory in _TEMP_AUDIO_DIRS:
+        shutil.rmtree(directory, ignore_errors=True)
+    _TEMP_AUDIO_DIRS.clear()
+
+
+atexit.register(_cleanup_temp_audio_dirs)
 
 # B 站接口和 CDN 会校验 UA, 缺省 Python-urllib 的 UA 容易被 412 拒绝
 _USER_AGENT = (
@@ -38,7 +54,11 @@ def extract_bvid(text: str) -> str | None:
 
 def is_bilibili_source(text: str) -> bool:
     """判断输入是否指向 B 站视频"""
-    return extract_bvid(text) is not None or "bilibili.com" in text or "b23.tv" in text
+    if _BVID_PATTERN.fullmatch(text):
+        return True
+    if text.startswith(("http://", "https://")):
+        return "bilibili.com" in text or "b23.tv" in text
+    return text.startswith(("b23.tv/", "www.bilibili.com/", "bilibili.com/"))
 
 
 def _require_ffmpeg() -> str:
@@ -74,10 +94,12 @@ def extract_audio(
     ffmpeg = _require_ffmpeg()
     if output_dir is None:
         out_dir = Path(tempfile.mkdtemp(prefix="larklens-audio-"))
+        _TEMP_AUDIO_DIRS.append(out_dir)
     else:
         out_dir = Path(output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     output = out_dir / filename
+    logger.info("extracting audio from %s to %s", path, output)
     # -vn 丢弃视频流, -ac 控制声道数, -ar 控制采样率, pcm_s16le 是 Praat 最稳的输入格式
     command = [
         ffmpeg,
@@ -101,19 +123,65 @@ def extract_audio(
     return output
 
 
-def _fetch_bytes(url: str, *, referer: str | None = None, timeout: float = 30.0) -> bytes:
-    """带浏览器 UA 和可选 Referer 的 HTTP GET"""
+def _open_url(url: str, *, referer: str | None = None, timeout: float = 30.0):
     headers = {"User-Agent": _USER_AGENT}
     if referer:
         headers["Referer"] = referer
     request = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        return response.read()
+    return urllib.request.urlopen(request, timeout=timeout)
+
+
+def _fetch_bytes(url: str, *, referer: str | None = None, timeout: float = 30.0) -> bytes:
+    try:
+        with _open_url(url, referer=referer, timeout=timeout) as response:
+            return response.read()
+    except (urllib.error.URLError, TimeoutError) as exc:
+        raise MediaError(f"failed to fetch {url}: {exc}") from exc
 
 
 def _fetch_json(url: str) -> dict[str, Any]:
-    """请求 JSON 接口并解析"""
     return json.loads(_fetch_bytes(url).decode("utf-8"))
+
+
+def _download_to_file(
+    url: str,
+    output: Path,
+    *,
+    referer: str | None = None,
+    timeout: float = 120.0,
+) -> Path:
+    partial = output.with_name(f"{output.name}.part")
+    try:
+        with _open_url(url, referer=referer, timeout=timeout) as response:
+            with partial.open("wb") as handle:
+                shutil.copyfileobj(response, handle, length=1024 * 1024)
+        partial.replace(output)
+    except (urllib.error.URLError, TimeoutError) as exc:
+        partial.unlink(missing_ok=True)
+        raise MediaError(f"failed to download {url}: {exc}") from exc
+    except Exception:
+        partial.unlink(missing_ok=True)
+        raise
+    return output
+
+
+def _resolve_bvid(text: str) -> str | None:
+    bvid = extract_bvid(text)
+    if bvid is not None:
+        return bvid
+    if "b23.tv" not in text:
+        return None
+    url = text if text.startswith(("http://", "https://")) else f"https://{text}"
+    try:
+        with _open_url(url) as response:
+            final_url = response.geturl()
+            bvid = extract_bvid(final_url)
+            if bvid is not None:
+                return bvid
+            body = response.read(200_000).decode("utf-8", errors="ignore")
+    except (urllib.error.URLError, TimeoutError) as exc:
+        raise MediaError(f"failed to resolve short link {url}: {exc}") from exc
+    return extract_bvid(body)
 
 
 def download_bilibili(
@@ -127,15 +195,18 @@ def download_bilibili(
     先调 view 接口拿 cid, 再调 html5 版 playurl 接口拿免签名视频流,
     下载流地址时必须带 Referer, 否则 CDN 会拒绝
     """
-    bvid = extract_bvid(url_or_bvid)
+    bvid = _resolve_bvid(url_or_bvid)
     if bvid is None:
         raise MediaError(f"no BV id found in: {url_or_bvid}")
+    logger.info("downloading bilibili video %s", bvid)
     # 第一步: view 接口返回标题, cid 等元数据
     view = _fetch_json(f"https://api.bilibili.com/x/web-interface/view?bvid={bvid}")
     if view.get("code") != 0:
         raise MediaError(f"bilibili view API failed for {bvid}: {view.get('message')}")
-    data = view["data"]
-    cid = data["cid"]
+    data = view.get("data") or {}
+    cid = data.get("cid")
+    if cid is None:
+        raise MediaError(f"bilibili view API returned no cid for {bvid}")
     # 第二步: platform=html5 的 playurl 接口不需要 wbi 签名, 返回单个 mp4 直链
     play = _fetch_json(
         "https://api.bilibili.com/x/player/playurl"
@@ -146,13 +217,13 @@ def download_bilibili(
     durl = play.get("data", {}).get("durl") or []
     if not durl:
         raise MediaError(f"no playable stream returned for {bvid}")
-    stream_url = durl[0]["url"]
+    stream_url = durl[0].get("url") if isinstance(durl[0], dict) else None
+    if not stream_url:
+        raise MediaError(f"no playable stream url returned for {bvid}")
     out_dir = Path(dest_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     output = out_dir / f"{bvid}.mp4"
-    payload = _fetch_bytes(stream_url, referer="https://www.bilibili.com", timeout=120.0)
-    output.write_bytes(payload)
-    return output
+    return _download_to_file(stream_url, output, referer="https://www.bilibili.com")
 
 
 def download_with_ytdlp(url: str, dest_dir: str | Path) -> Path:
@@ -163,17 +234,21 @@ def download_with_ytdlp(url: str, dest_dir: str | Path) -> Path:
         )
     out_dir = Path(dest_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    session_dir = Path(tempfile.mkdtemp(prefix="ytdlp-", dir=out_dir))
+    logger.info("downloading %s with yt-dlp", url)
     completed = subprocess.run(
-        ["yt-dlp", "-o", str(out_dir / "%(id)s.%(ext)s"), url],
+        ["yt-dlp", "--no-playlist", "-o", str(session_dir / "%(id)s.%(ext)s"), url],
         capture_output=True,
         text=True,
     )
     if completed.returncode != 0:
+        shutil.rmtree(session_dir, ignore_errors=True)
         raise MediaError(f"yt-dlp failed on {url}: {completed.stderr.strip()}")
-    # 取目录里最新生成的文件作为下载结果
-    files = sorted(out_dir.glob("*"), key=lambda p: p.stat().st_mtime)
+    files = [path for path in session_dir.iterdir() if path.is_file() and path.suffix != ".part"]
     if not files:
+        shutil.rmtree(session_dir, ignore_errors=True)
         raise MediaError(f"yt-dlp produced no file for {url}")
+    files.sort(key=lambda path: path.stat().st_mtime)
     return files[-1]
 
 
@@ -188,11 +263,11 @@ def prepare_source(source: str | Path, workdir: str | Path) -> Path:
             raise FileNotFoundError(f"source not found: {path}")
         return path
     text = str(source)
+    path = Path(text).expanduser()
+    if path.exists():
+        return path
     if is_bilibili_source(text):
         return download_bilibili(text, workdir)
     if text.startswith(("http://", "https://")):
         return download_with_ytdlp(text, workdir)
-    path = Path(text).expanduser()
-    if not path.exists():
-        raise FileNotFoundError(f"source not found: {path}")
-    return path
+    raise FileNotFoundError(f"source not found: {path}")
