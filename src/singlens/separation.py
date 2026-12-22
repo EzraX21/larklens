@@ -67,7 +67,8 @@ class SpleeterSeparator(VocalSeparator):
             )
         # 关闭 TensorFlow 的 INFO 日志, 避免刷屏
         os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "3")
-        from spleeter.separator import Separator
+        # spleeter 是可选依赖, 未安装时 pyright 无法解析, 运行前已由 is_available 检查
+        from spleeter.separator import Separator  # pyright: ignore[reportMissingImports]
 
         out_dir = Path(output_dir)
         out_dir.mkdir(parents=True, exist_ok=True)

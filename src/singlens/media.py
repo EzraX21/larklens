@@ -15,6 +15,7 @@ import subprocess
 import tempfile
 import urllib.request
 from pathlib import Path
+from typing import Any
 
 # B 站接口和 CDN 会校验 UA, 缺省 Python-urllib 的 UA 容易被 412 拒绝
 _USER_AGENT = (
@@ -110,7 +111,7 @@ def _fetch_bytes(url: str, *, referer: str | None = None, timeout: float = 30.0)
         return response.read()
 
 
-def _fetch_json(url: str) -> dict:
+def _fetch_json(url: str) -> dict[str, Any]:
     """请求 JSON 接口并解析"""
     return json.loads(_fetch_bytes(url).decode("utf-8"))
 

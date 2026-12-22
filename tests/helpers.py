@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import wave
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -49,7 +50,7 @@ def tone(
 
 
 def make_contour(
-    notes: list[dict],
+    notes: list[dict[str, Any]],
     *,
     total_duration: float | None = None,
     time_step: float = 0.01,

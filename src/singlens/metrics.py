@@ -263,18 +263,10 @@ def analyze_singing(
 
     # 只统计持续 0.35 秒以上的长音, 短音来不及形成稳定颤音
     held_notes = [note for note in notes if note.duration >= 0.35]
-    vibrato_notes = [note for note in held_notes if note.vibrato is not None]
-    vibrato_rate = (
-        float(np.median([note.vibrato.rate_hz for note in vibrato_notes]))
-        if vibrato_notes
-        else None
-    )
-    vibrato_extent = (
-        float(np.median([note.vibrato.extent_cents for note in vibrato_notes]))
-        if vibrato_notes
-        else None
-    )
-    vibrato_ratio = float(len(vibrato_notes) / len(held_notes)) if held_notes else None
+    vibratos = [note.vibrato for note in held_notes if note.vibrato is not None]
+    vibrato_rate = float(np.median([vibrato.rate_hz for vibrato in vibratos])) if vibratos else None
+    vibrato_extent = float(np.median([vibrato.extent_cents for vibrato in vibratos])) if vibratos else None
+    vibrato_ratio = float(len(vibratos) / len(held_notes)) if held_notes else None
 
     harmonicity = contour.harmonicity_on_pitch_grid()
     if harmonicity is not None:
