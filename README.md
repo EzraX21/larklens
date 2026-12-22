@@ -1,16 +1,29 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/EzraX21/singlens/main/assets/larklens.png" alt="larklens logo" width="128">
+  <a href="https://github.com/EzraX21/singlens/blob/main/assets/larklens.png">
+    <img height="240px" src="https://raw.githubusercontent.com/EzraX21/singlens/main/assets/larklens.png" alt="larklens logo">
+  </a>
 </p>
 
 <h1 align="center">larklens · 云雀镜</h1>
 
 <p align="center">
-  <a href="https://github.com/EzraX21/singlens/actions/workflows/ci.yml"><img src="https://github.com/EzraX21/singlens/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://pypi.org/project/larklens/"><img src="https://img.shields.io/pypi/v/larklens" alt="PyPI"></a>
-  <a href="https://pypi.org/project/larklens/"><img src="https://img.shields.io/pypi/pyversions/larklens" alt="Python versions"></a>
+  <a href="https://github.com/EzraX21/singlens/actions/workflows/ci.yml">
+    <img alt="CI" src="https://github.com/EzraX21/singlens/actions/workflows/ci.yml/badge.svg">
+  </a>
+  <a href="https://pypi.org/project/larklens/">
+    <img alt="PyPI" src="https://img.shields.io/pypi/v/larklens">
+  </a>
+  <a href="https://pypi.org/project/larklens/">
+    <img alt="Python versions" src="https://img.shields.io/pypi/pyversions/larklens">
+  </a>
+  <a href="https://github.com/EzraX21/singlens/releases/latest">
+    <img alt="latest release" src="https://img.shields.io/github/release/EzraX21/singlens.svg">
+  </a>
 </p>
 
-把「用软件分析唱功和假唱」的流程封装成一个开箱即用的 Python 包。
+## 简介
+
+`larklens` 把「用软件分析唱功和假唱」的流程封装成一个开箱即用的 Python 包。
 
 名字里的 lark 是云雀（最会唱歌的鸟之一），lens 是镜头：像云雀一样听音高，像镜头一样看清每一个音符。
 
@@ -21,7 +34,20 @@
 3. 用 **Praat / Parselmouth** 提取人声的基频（F0）轨迹；
 4. 从基频轨迹读取唱功信息（音准、音域、颤音、稳定度），并识别「修音/假唱」痕迹（音高被吸附到标准半音、长时间完全平直的基频线），也可以把现场版和原唱/参考版本的基频轨迹对齐比较。
 
-`larklens` 把上面这些步骤包成了几个函数和类，一行代码就能得到分析报告和视频里同款的基频散点图。
+## 功能
+
+<img alt="larklens 基频散点图" src="https://raw.githubusercontent.com/EzraX21/singlens/main/assets/demo.png" align="right" width="500px"/>
+
+* 一行代码分析本地视频/音频、B 站链接或 BV 号
+* 人声分离：Spleeter（视频同款）/ Demucs / 不分离
+* 基于 Praat 提取基频、强度和谐噪比，画出视频同款的基频散点图
+* 唱功指标：音域、音准偏差、音高稳定度、颤音速率/幅度、谐噪比、启发式唱功分
+* 修音检测：半音吸附率、完全平直段占比
+* 假唱比对：现场版与参考版本的音符 DTW 对齐 + 音符内细微起伏相关性
+* 命令行工具：`larklens analyze` / `larklens separate`
+* 报告可导出为 JSON，图表可保存为图片
+
+<br clear="right"/>
 
 ## 安装
 
