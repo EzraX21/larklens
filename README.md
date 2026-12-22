@@ -11,10 +11,10 @@
     <img alt="CI" src="https://github.com/EzraX21/larklens/actions/workflows/ci.yml/badge.svg">
   </a>
   <a href="https://pypi.org/project/larklens/">
-    <img alt="PyPI" src="https://img.shields.io/pypi/v/larklens">
+    <img alt="PyPI" src="https://img.shields.io/pypi/v/larklens?style=flat">
   </a>
   <a href="https://pypi.org/project/larklens/">
-    <img alt="Python versions" src="https://img.shields.io/pypi/pyversions/larklens">
+    <img alt="Python versions" src="https://img.shields.io/pypi/pyversions/larklens?style=flat">
   </a>
   <a href="https://github.com/EzraX21/larklens/releases/latest">
     <img alt="latest release" src="https://img.shields.io/github/release/EzraX21/larklens.svg">

@@ -1,6 +1,6 @@
 [project]
 name = "larklens"
-version = "0.2.1"
+version = "0.2.2"
 description = "Out-of-the-box singing and lip-sync analysis: Spleeter vocal separation + Praat pitch contours"
 readme = "README.md"
 authors = [
