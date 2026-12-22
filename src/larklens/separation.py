@@ -63,7 +63,7 @@ class SpleeterSeparator(VocalSeparator):
     def separate(self, audio_path: Path, output_dir: Path) -> SeparationResult:
         if not self.is_available():
             raise BackendUnavailableError(
-                "spleeter is not installed; run `pip install 'singlens[spleeter]'` on Python 3.10 or 3.11"
+                "spleeter is not installed; run `pip install 'larklens[spleeter]'` on Python 3.10 or 3.11"
             )
         # 关闭 TensorFlow 的 INFO 日志, 避免刷屏
         os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "3")
@@ -105,7 +105,7 @@ class DemucsSeparator(VocalSeparator):
 
     def separate(self, audio_path: Path, output_dir: Path) -> SeparationResult:
         if not self.is_available():
-            raise BackendUnavailableError("demucs is not installed; run `pip install 'singlens[demucs]'`")
+            raise BackendUnavailableError("demucs is not installed; run `pip install 'larklens[demucs]'`")
         out_dir = Path(output_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
         # --two-stems vocals 只输出 vocals 和 no_vocals 两个文件, 省一半时间和磁盘
@@ -176,7 +176,7 @@ def resolve_backend(backend: str) -> str:
         # auto 不会悄悄退化成 none, 否则分析结果的含义会变 (混音 vs 人声)
         raise BackendUnavailableError(
             "no vocal separator is installed; install spleeter on Python 3.10/3.11 "
-            "(`pip install 'singlens[spleeter]'`) or demucs (`pip install 'singlens[demucs]'`), "
+            "(`pip install 'larklens[spleeter]'`) or demucs (`pip install 'larklens[demucs]'`), "
             "or pass backend='none' to analyze the raw mix"
         )
     if backend not in SEPARATORS:

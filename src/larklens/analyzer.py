@@ -173,10 +173,10 @@ class VocalAnalyzer:
             root.mkdir(parents=True, exist_ok=True)
             keep_root = True
         elif cfg.keep_workdir:
-            root = Path(tempfile.mkdtemp(prefix="singlens-"))
+            root = Path(tempfile.mkdtemp(prefix="larklens-"))
             keep_root = True
         else:
-            temporary = tempfile.TemporaryDirectory(prefix="singlens-")
+            temporary = tempfile.TemporaryDirectory(prefix="larklens-")
             root = Path(temporary.name)
             keep_root = False
         try:

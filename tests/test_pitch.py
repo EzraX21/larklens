@@ -3,7 +3,7 @@ from __future__ import annotations
 import numpy as np
 
 from .helpers import tone, write_wav
-from singlens.pitch import extract_pitch
+from larklens.pitch import extract_pitch
 
 
 def test_extract_pitch_finds_sine_frequency(tmp_path):

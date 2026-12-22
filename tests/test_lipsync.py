@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from .helpers import make_contour
-from singlens.lipsync import compare_contours
+from larklens.lipsync import compare_contours
 
 
 def _melody(vibrato_rate: float, vibrato_cents: float, phase: float = 0.0):

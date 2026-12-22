@@ -1,4 +1,4 @@
-"""命令行入口: singlens analyze / singlens separate
+"""命令行入口: larklens analyze / larklens separate
 
 analyze 子命令跑完整分析并打印文本报告, 可选保存图片和 JSON
 separate 子命令只做人声分离
@@ -18,7 +18,7 @@ from .separation import SEPARATORS, separate_vocals
 def _build_parser() -> argparse.ArgumentParser:
     """构建参数解析器, --backend 的可选值直接来自后端注册表"""
     parser = argparse.ArgumentParser(
-        prog="singlens",
+        prog="larklens",
         description="Analyze singing skill, pitch correction and lip-sync from a performance video or audio file.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)

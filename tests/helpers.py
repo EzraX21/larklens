@@ -8,7 +8,7 @@ from typing import Any
 
 import numpy as np
 
-from singlens.pitch import PitchContour, midi_to_hz
+from larklens.pitch import PitchContour, midi_to_hz
 
 
 def write_wav(path: Path, samples: np.ndarray, sample_rate: int = 16000) -> Path:

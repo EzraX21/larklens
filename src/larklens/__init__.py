@@ -1,4 +1,4 @@
-"""singlens: 开箱即用的唱功与假唱分析包
+"""larklens (云雀镜): 开箱即用的唱功与假唱分析包
 
 基于视频《一眼就能看出唱功和假唱? 用软件来分析一下跨年演唱会的歌手们!》的方法:
 - Spleeter 分离人声与伴奏
@@ -6,7 +6,7 @@
 - 从基频轨迹计算唱功指标, 修音痕迹和假唱倾向
 
 最简单的用法:
-    from singlens import analyze
+    from larklens import analyze
     report = analyze("performance.mp4")
     print(report.summary())
     report.plot("pitch.png")

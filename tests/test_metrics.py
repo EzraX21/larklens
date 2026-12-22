@@ -3,7 +3,7 @@ from __future__ import annotations
 import numpy as np
 
 from .helpers import make_contour
-from singlens.metrics import (
+from larklens.metrics import (
     analyze_singing,
     analyze_tuning,
     detect_vibrato,

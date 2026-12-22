@@ -73,7 +73,7 @@ def extract_audio(
         raise FileNotFoundError(f"media file not found: {path}")
     ffmpeg = _require_ffmpeg()
     if output_dir is None:
-        out_dir = Path(tempfile.mkdtemp(prefix="singlens-audio-"))
+        out_dir = Path(tempfile.mkdtemp(prefix="larklens-audio-"))
     else:
         out_dir = Path(output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
