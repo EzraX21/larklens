@@ -19,6 +19,9 @@
   <a href="https://github.com/EzraX21/larklens/releases/latest">
     <img alt="latest release" src="https://img.shields.io/github/release/EzraX21/larklens.svg">
   </a>
+  <a href="https://ezrax21.github.io/larklens/">
+    <img alt="docs" src="https://img.shields.io/badge/docs-GitHub%20Pages-blue?style=flat">
+  </a>
 </p>
 
 ## 简介

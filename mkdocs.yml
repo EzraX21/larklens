@@ -1,0 +1,60 @@
+site_name: larklens · 云雀镜
+site_description: 开箱即用的唱功、修音与假唱分析 Python 包
+site_url: https://ezrax21.github.io/larklens/
+repo_url: https://github.com/EzraX21/larklens
+repo_name: EzraX21/larklens
+edit_uri: edit/main/docs/
+docs_dir: docs
+strict: true
+
+theme:
+  name: material
+  language: zh
+  features:
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+    - search.highlight
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: 切换到暗色模式
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: 切换到亮色模式
+
+nav:
+  - 首页: index.md
+  - 安装: installation.md
+  - 快速开始: quickstart.md
+  - 架构与流程: architecture.md
+  - 配置与后端: configuration.md
+  - 指标说明: metrics.md
+  - API:
+      - analyzer: api/analyzer.md
+      - media: api/media.md
+      - separation: api/separation.md
+      - pitch: api/pitch.md
+      - metrics: api/metrics.md
+      - lipsync: api/lipsync.md
+      - plot: api/plot.md
+      - cli: api/cli.md
+  - 开发与发布: development.md
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - tables
+  - toc:
+      permalink: true
